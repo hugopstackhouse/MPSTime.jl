@@ -7,7 +7,10 @@ using Random
 # opts = MPSOptions(verbosity=3, log_level=0, dtype=BigFloat, nsweeps=3)
 # setprecision(60)
 # mps, info, test_states = fitMPS(X_train, y_train, X_test, y_test, opts)
-@load "Data/ecg200/mps_saves/60_prec_ecg.jld2" mps info test_states
+# saved with ITensors v0.6, where MPS lived at ITensors.ITensorMPS.MPS
+mps, info, test_states = jldopen("Data/ecg200/mps_saves/60_prec_ecg.jld2", "r"; typemap=Dict("ITensors.ITensorMPS.MPS" => MPSTime.ITensorMPS.MPS)) do f
+    f["mps"], f["info"], f["test_states"]
+end
 
 
 imp = init_imputation_problem(mps, X_test, y_test; verbosity=-10);

@@ -228,8 +228,8 @@ function apply_update_IT(
                 method = Optim.GradientDescent(alphaguess=eta)
             end
             #method = Optim.LBFGS()
-            res = Optim.optimize(Optim.only_fg!(fgcustom!), bt_flat; method=method, iterations = iters, 
-            show_trace = (verbosity >=1),  g_abstol=1e-20)
+            res = Optim.optimize(NLSolversBase.only_fg!(fgcustom!), bt_flat, method,
+            Optim.Options(; iterations = iters, show_trace = (verbosity >=1),  g_abstol=1e-20))
             result_flattened = Optim.minimizer(res)
 
             BT_new = itensor(real(dtype), result_flattened, bt_inds)
@@ -531,7 +531,7 @@ function (::Loss_Grad_KLD)(
     end
 
 
-    return losses, itensor(eltype(BT), grads, inds(BT))
+    return losses, itensor(grads) # grads already carries inds(BT); passing it as an array nests its storage under ITensors 0.9
 
 end
 
@@ -591,7 +591,7 @@ function (::Loss_Grad_KLD)(
     grads ./= length(TSs)
 
 
-    return losses, itensor(eltype(BT), grads, inds(BT))
+    return losses, itensor(grads) # grads already carries inds(BT); passing it as an array nests its storage under ITensors 0.9
 
 end
 #####################################################################################################  MSE LOSS

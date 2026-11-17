@@ -6,7 +6,8 @@ using GenericLinearAlgebra
 
 using LinearAlgebra # low level blas algorithms
 using Strided # strided array support
-using ITensors 
+using ITensors
+using ITensorMPS # MPS/MPO functionality (split out of ITensors in v0.7)
 using NDTensors # Library that ITensors is built on, used for some hacks
 using Distributed # hyperparameter tuning reasons
 using StaticArrays # faster imputation
@@ -19,6 +20,7 @@ using StableRNGs # Used for some hyperparameter tuning/MLJ
 # Allow Optimisation algorithms from external libraries
 #TODO replace with the Optimization.jl versions
 using Optim
+import NLSolversBase # only_fg!, which Optim no longer re-exports as of v2
 using OptimKit
 using Normalization # Standardised normalisation by Brendan :). Used to do the preprocessing / denormalising steps
 

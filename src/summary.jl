@@ -262,25 +262,22 @@ function get_training_summary(
             overlapmat;
             title="Overlap Matrix",
             title_alignment=:c,
-            title_same_width_as_table=true,
-            header = ["|ψ$n⟩" for n in labels],
+            column_labels = ["|ψ$n⟩" for n in labels],
             row_labels = ["⟨ψ$n|" for n in labels],
             alignment=:c,
-            body_hlines=Vector(1:nclasses),
-            highlighters = Highlighter(f      = (data, i, j) -> (i == j),
-            crayon = crayon"bold" ),
-            formatters = ft_printf("%5.3e")
+            table_format = TextTableFormat(; horizontal_lines_at_data_rows = Vector(1:nclasses)),
+            highlighters = [TextHighlighter((data, i, j) -> (i == j), crayon"bold")],
+            formatters = [fmt__printf("%5.3e")]
         )
 
         pretty_table(
             confmat;
             title="Confusion Matrix",
             title_alignment=:c,
-            title_same_width_as_table=true,
-            header = ["Pred. |$n⟩" for n in labels],
+            column_labels = ["Pred. |$n⟩" for n in labels],
             row_labels = ["True |$n⟩" for n in labels],
-            body_hlines=Vector(1:nclasses),
-            highlighters = Highlighter(f = (data, i, j) -> (i == j), crayon = crayon"bold green" )
+            table_format = TextTableFormat(; horizontal_lines_at_data_rows = Vector(1:nclasses)),
+            highlighters = [TextHighlighter((data, i, j) -> (i == j), crayon"bold green")]
         )
 
     else
@@ -290,25 +287,22 @@ function get_training_summary(
             overlapmat;
             title="Overlap Matrix",
             title_alignment=:c,
-            title_same_width_as_table=true,
-            header = ["|ψ$n⟩" for n in labels],
+            column_labels = ["|ψ$n⟩" for n in labels],
             row_labels = ["⟨ψ$n|" for n in labels],
             alignment=:c,
-            body_hlines=Vector(1:nclasses),
-            highlighters = Highlighter(f      = (data, i, j) -> (i == j),
-            crayon = crayon"bold" ),
-            formatters = ft_printf("%5.3e")
+            table_format = TextTableFormat(; horizontal_lines_at_data_rows = Vector(1:nclasses)),
+            highlighters = [TextHighlighter((data, i, j) -> (i == j), crayon"bold")],
+            formatters = [fmt__printf("%5.3e")]
         )
 
         pretty_table(io,
             confmat;
             title="Confusion Matrix",
             title_alignment=:c,
-            title_same_width_as_table=true,
-            header = ["Pred. |$n⟩" for n in labels],
+            column_labels = ["Pred. |$n⟩" for n in labels],
             row_labels = ["True |$n⟩" for n in labels],
-            body_hlines=Vector(1:nclasses),
-            highlighters = Highlighter(f = (data, i, j) -> (i == j), crayon = crayon"bold green" )
+            table_format = TextTableFormat(; horizontal_lines_at_data_rows = Vector(1:nclasses)),
+            highlighters = [TextHighlighter((data, i, j) -> (i == j), crayon"bold green")]
         )
     end
 
@@ -389,37 +383,36 @@ function sweep_summary(io::Union{Nothing,IO}, info)
         data[i,:] = vcat(info[key], [mean(info[key][2:end-1])])
     end
 
-    h1 = Highlighter(
+    h1 = TextHighlighter(
         (data, i, j) -> j < length(header) && data[i, j] == maximum(data[i,1:(end-1)]),
         bold       = true,
         foreground = :red 
     )
 
-    h2 = Highlighter(
+    h2 = TextHighlighter(
         (data, i, j) -> j < length(header) && data[i, j] == minimum(data[i,1:(end-1)]),
         bold       = true,
         foreground = :blue
     )
     if isnothing(io)
         pretty_table(
-            io,
             data;
-            row_label_column_title = "",
-            header = header,
+            stubhead_label = "",
+            column_labels = header,
             row_labels = row_labels,
-            body_hlines = Vector(1:length(row_labels)),
-            highlighters = (h1,h2),
+            table_format = TextTableFormat(; horizontal_lines_at_data_rows = Vector(1:length(row_labels))),
+            highlighters = [h1, h2],
             alignment=:c
         )
     else
         pretty_table(
             io,
             data;
-            row_label_column_title = "",
-            header = header,
+            stubhead_label = "",
+            column_labels = header,
             row_labels = row_labels,
-            body_hlines = Vector(1:length(row_labels)),
-            highlighters = (h1,h2),
+            table_format = TextTableFormat(; horizontal_lines_at_data_rows = Vector(1:length(row_labels))),
+            highlighters = [h1, h2],
             alignment=:c
         )
     end

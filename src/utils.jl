@@ -171,7 +171,7 @@ function transform_train_data(X_train::AbstractMatrix; opts::AbstractMPSOptions)
     minmax = nothing
 
     if opts.sigmoid_transform
-        sig_trans = Normalization.fit(RobustSigmoid, X_train)
+        sig_trans = Normalization.fit(Robust{Sigmoid}, X_train)
 
         X_train_scaled = normalize(X_train, sig_trans)
     else
