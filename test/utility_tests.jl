@@ -75,3 +75,29 @@ end
     _, info_unlogged, _ = fitMPS(X_train, y_train, X_test, y_test, MPSOptions(; d=3, chi_max=4, nsweeps=1, verbosity=-10, log_level=0))
     @test_throws "No sweeps were logged" sweep_summary(io, info_unlogged)
 end
+
+@testset "Explicit search grids" begin
+    @test sprint(show, MPSRandomSearch()) == "MPSRandomSearch(:LatinHypercube)" # appears in evaluate's results
+    grid = [(eta=0.01, d=4), (eta=0.1, d=8)]
+    @test sprint(show, MPSRandomSearch(grid)) == "MPSRandomSearch(2-point grid)"
+    @test_throws ArgumentError MPSRandomSearch(NamedTuple[])
+
+    # points are given in the units of `params` and mapped to the coordinates tune searches in:
+    # log10(eta) with logspace_eta, and indices into a list of allowed values
+    value_map = [[], [2, 4, 8]]
+    x = MT.grid_to_search_space(grid, [:eta, :d], value_map, true, Float64)
+    @test x[1] ≈ [-2.0, 2.0] && x[2] ≈ [-1.0, 3.0]
+    @test_throws "not one of the values" MT.grid_to_search_space([(eta=0.01, d=5)], [:eta, :d], value_map, true, Float64)
+    @test_throws "must set exactly" MT.grid_to_search_space([(eta=0.01,)], [:eta, :d], value_map, true, Float64)
+end
+
+@testset "Stratified CV folds" begin
+    # properties that hold whatever permutation the rng gives
+    ys = vcat(zeros(Int, 30), ones(Int, 12))
+    folds = MT.make_stratified_cvfolds(zeros(length(ys), 3), ys, 3; rng=Xoshiro(1))
+    @test sort(reduce(vcat, last.(folds))) == 1:length(ys) # the test folds partition the rows
+    for (train, test) in folds
+        @test sort(vcat(train, test)) == 1:length(ys)
+        @test count(==(1), ys[test]) == 4 # and each keeps the 30:12 class ratio
+    end
+end
