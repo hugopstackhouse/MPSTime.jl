@@ -69,7 +69,7 @@ function make_grid(
     end
 end
 
-"""Map the points of an explicit MPSRandomSearch grid (in the units of `params`) to tune's internal search coordinates, the inverse of safe_paramlist."""
+# Map the points of an explicit MPSRandomSearch grid (in the units of `params`) to tune's internal search coordinates, the inverse of safe_paramlist
 function grid_to_search_space(grid::AbstractVector{<:NamedTuple}, fields::AbstractVector{Symbol}, value_map::AbstractVector, logspace_eta::Bool, T::Type{<:Number})
     return map(grid) do point
         if Set(keys(point)) != Set(fields)

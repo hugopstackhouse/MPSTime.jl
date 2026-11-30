@@ -95,7 +95,9 @@ imputed_ts, pred_err, target_ts, stats, plots = MPS_impute(
 
 # Pretty-print the stats
 using PrettyTables
-pretty_table(stats[1]; header=["Metric", "Value"], header_crayon=crayon"yellow bold", tf=tf_unicode_rounded);
+pretty_table(stats[1]; column_labels=["Metric", "Value"],
+    style=TextTableStyle(; first_line_column_label=crayon"yellow bold"),
+    table_format=TextTableFormat(; borders=text_table_borders__unicode_rounded));
 ```
 Several outputs are returned from `MPS_impute`:
 - `imputed_ts`: The imputed time-series instance, containing the original data points and the predicted values.
@@ -142,7 +144,9 @@ imputed_ts, pred_err, target_ts, stats, plots = MPS_impute(
     plot_fits=true, # whether to plot the fits
     get_wmad=true,
 );
-pretty_table(stats[1]; header=["Metric", "Value"], header_crayon=crayon"yellow bold", tf=tf_unicode_rounded);
+pretty_table(stats[1]; column_labels=["Metric", "Value"],
+    style=TextTableStyle(; first_line_column_label=crayon"yellow bold"),
+    table_format=TextTableFormat(; borders=text_table_borders__unicode_rounded));
 ```
 ```@example imputation
 plots[1]
