@@ -92,7 +92,7 @@ function compute_all_forecast_metrics(forecast::Vector{Float64},
         :SMAPE => mape(forecast, actual; symmetric=true),
         :MAE => mae(forecast, actual),
         :MSE => mse(forecast, actual),
-        :RMSE => mse(forecast, actual),
+        :RMSE => rmse(forecast, actual),
     );
     if print_table
         pretty_table(metric_outputs; column_labels=["Metric", "Value"],

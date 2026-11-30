@@ -373,6 +373,9 @@ Print a pretty summary of what happened in every sweep
 """
 function sweep_summary(io::Union{Nothing,IO}, info)
     
+    if isempty(info["time_taken"])
+        throw(ArgumentError("No sweeps were logged, train with log_level > 0 to use sweep_summary"))
+    end
     nsweeps = length(info["time_taken"]) - 2
     row_labels = ["Train Accuracy", "Test Accuracy", "Train KL Div.", "Test KL Div.", "Time taken"]
     header = vcat(["Initial"],["After Sweep $n" for n in 1:(nsweeps)], ["After Norm"], "Mean")
