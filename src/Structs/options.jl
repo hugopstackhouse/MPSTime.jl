@@ -304,7 +304,9 @@ function model_bbopt(symb::Symbol)
     elseif s == "optim"
         opt = BBOpt("Optim")
     elseif s == "optimkit"
-        opt = BBopt("OptimKit")
+        opt = BBOpt("OptimKit")
+    else
+        throw(ArgumentError("Unknown bbopt :$symb, options are :GD, :TSGO, :Optim, or :OptimKit"))
     end
 
     return opt
@@ -347,6 +349,18 @@ function Options(m::MPSOptions)
 
 end
 
+"""Inverse of model_bbopt. Optim and OptimKit are keyed by name, as MPSOptions can only select their default (CGD) rule."""
+function symbolic_bbopt(bbopt::BBOpt)
+    name = lowercase(bbopt.name)
+    if name == "customgd"
+        return bbopt.fl == "TSGO" ? :TSGO : :GD
+    elseif name == "optim"
+        return :Optim
+    else
+        return :OptimKit
+    end
+end
+
 """Convert the internal Options type into a serialisable MPSOptions."""
 
 function MPSOptions(opts::Options,)
@@ -354,7 +368,7 @@ function MPSOptions(opts::Options,)
     properties = filter(s -> !(s in [:encoding, :bbopt, :loss_grad]), properties)
 
     sencoding = symbolic_encoding(opts.encoding)
-    sbbopt = Symbol(opts.bbopt.fl)
+    sbbopt = symbolic_bbopt(opts.bbopt)
     sloss_grad = symbolic_loss_func(opts.loss_grad)
 
     mopts = MPSOptions(; [field => getfield(opts,field) for field in properties]..., encoding=sencoding, bbopt=sbbopt, loss_grad=sloss_grad)

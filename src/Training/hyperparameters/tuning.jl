@@ -181,7 +181,8 @@ function tune_across_folds(
     end
 
     if method isa MPSRandomSearch
-        sol = grid_search(rng, x-> tr_objective(x,p), method, lb, ub, is_disc, types, fields, maxiters, distribute_iters)
+        trials = isnothing(method.grid) ? nothing : grid_to_search_space(method.grid, fields, value_map, logspace_eta, eltype(lb))
+        sol = grid_search(rng, x-> tr_objective(x,p), method, lb, ub, is_disc, types, fields, maxiters, distribute_iters; trials=trials)
         optslist_mapped, optslist_safe = safe_params(sol)
     else
         if distribute_iters

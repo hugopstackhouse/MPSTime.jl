@@ -35,6 +35,10 @@ end
     include("classification.jl")
 end
 
+@testset "Options, metrics and summaries" begin
+    include("utility_tests.jl")
+end
+
 @testset "Imputation" begin
     include("imputation.jl")
 end

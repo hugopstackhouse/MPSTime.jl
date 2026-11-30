@@ -24,4 +24,5 @@ MPSTime.model_encoding
 MPSTime.symbolic_encoding
 MPSTime.model_loss_func
 MPSTime.model_bbopt
+MPSTime.symbolic_bbopt
 ```

@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Opens a PR widening [compat] whenever a dependency releases a version outside our bounds
+  - package-ecosystem: "julia"
+    directories:
+      - "/"
+      - "/docs"
+      - "/test"
+    schedule:
+      interval: "weekly"
+    ignore:
+      # 0.3.x's cumul_integrate(x, y, TrapezoidalEvenFast()) starts the running sum at the first
+      # interval instead of 0, which skews the imputation cdfs (caught by the brute-force pdf test
+      # in maths_tests.jl). See JuliaMath/NumericalIntegration.jl#41 and #43.
+      - dependency-name: "NumericalIntegration"
+        versions: ["0.3.x"]

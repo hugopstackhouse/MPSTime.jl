@@ -12,4 +12,4 @@ TestItems = "1c621080-faea-4a02-84b6-bbd5e436b8fe"
 ZipFile = "a5390f91-8eb1-5f08-bee0-b1d1ffed6cea"
 
 [compat]
-JLD2 = "0.4.53"
+JLD2 = "0.6.7"

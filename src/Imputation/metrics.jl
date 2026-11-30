@@ -92,10 +92,12 @@ function compute_all_forecast_metrics(forecast::Vector{Float64},
         :SMAPE => mape(forecast, actual; symmetric=true),
         :MAE => mae(forecast, actual),
         :MSE => mse(forecast, actual),
-        :RMSE => mse(forecast, actual),
+        :RMSE => rmse(forecast, actual),
     );
     if print_table
-        pretty_table(metric_outputs; header=["Metric", "Value"], header_crayon= crayon"yellow bold", tf = tf_unicode_rounded);
+        pretty_table(metric_outputs; column_labels=["Metric", "Value"],
+            style = TextTableStyle(; first_line_column_label = crayon"yellow bold"),
+            table_format = TextTableFormat(; borders = text_table_borders__unicode_rounded));
     end
 
     return metric_outputs

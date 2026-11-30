@@ -27,12 +27,20 @@ end
 
 Xs = vcat(X_train, X_test)
 ys = vcat(y_train, y_test)
+
+# The row permutation make_stratified_cvfolds drew from evaluate's rng (Xoshiro(1)) on Julia 1.11, which produced the
+# folds saved in Data/eval_results.jld2. This is hardcoded because julia's shuffle!/randperm! code is 
+# not stable between releases
+eval_fold_perm = parse.(Int, split(read("Data/italypower/ipd_stratifiedcv_perm_julia111.txt", String)))
+eval_folds(Xs, ys, nfolds; rng) = MPSTime.MLJBase.train_test_pairs(MPSTime.MLJ.StratifiedCV(; nfolds=nfolds, shuffle=false), eval_fold_perm, ys)
+
 res = evaluate(
     Xs,
     ys,
     nfolds,
     params,
     MPSRandomSearch(); 
+    foldmethod=eval_folds,
     objective=MisclassificationRate(), 
     opts0=MPSOptions(; verbosity=-5, log_level=-1, nsweeps=10, sigmoid_transform=true), 
     n_cvfolds=2,

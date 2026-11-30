@@ -8,6 +8,7 @@ struct ImputationLoss <: TuningLoss end
 """
 ```julia
     MPSRandomSearch(sampling::Symbol=:LatinHypercube)
+    MPSRandomSearch(grid::AbstractVector{<:NamedTuple})
 ```
 Value type used to specify a random search algorithm for [`hyperparameter tuning`](@ref MPSTime.tune) an MPS. 
 
@@ -17,18 +18,31 @@ search space generator. Supports both discrete and continuous hyperparameters.
 - `:UniformRandom`: Generate a search space by randomly sampling from the interval [lower bound, upper bound] for each hyperparameter. Supports both discrete and\
 continuous hyperparameters.
 - `Exhaustive`: Perform an exhaustive gridsearch of all hyperparameters within the lower and upper bounds. Only supports discrete hyperparameters. Not actually a random search.  
+
+Alternatively, pass the search space explicitly as a `grid` of points, each a `NamedTuple` setting every tuned hyperparameter in the same units as `params`, \
+e.g. `MPSRandomSearch([(eta=0.01, d=4), (eta=0.1, d=8)])`. Values of hyperparameters given in `params` as a list or range must be one of its elements. \
+The search evaluates every point, ignoring `maxiters`, and draws nothing from the tuning rng.
 """
 struct MPSRandomSearch
     sampling::Symbol
+    grid::Union{Nothing, Vector{<:NamedTuple}}
 
     function MPSRandomSearch(sampling::Symbol=:LatinHypercube)
         if sampling in [:LatinHypercube, :UniformRandom, :Exhaustive]
-            return new(sampling)
+            return new(sampling, nothing)
         else
             throw(ArgumentError("Unknown sampling type, expected :LatinHypercube, :UniformRandom, or :Exhaustive"))
         end
     end
+
+    function MPSRandomSearch(grid::AbstractVector{<:NamedTuple})
+        isempty(grid) && throw(ArgumentError("The search grid must contain at least one point"))
+        return new(:Explicit, collect(grid))
+    end
 end
+
+# keeps the printed form (used in evaluate's results and simulation names) as it was before grids were added
+Base.show(io::IO, m::MPSRandomSearch) = isnothing(m.grid) ? print(io, "MPSRandomSearch(:", m.sampling, ")") : print(io, "MPSRandomSearch(", length(m.grid), "-point grid)")
 
 
 function rtime(tstart::Float64)

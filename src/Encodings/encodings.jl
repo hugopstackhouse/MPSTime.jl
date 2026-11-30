@@ -123,7 +123,7 @@ function encode_safe_dataset(
     balanced = all(i-> i == first(values(cm)), values(cm))
     if verbosity > 1 && !balanced
         println("Classes are not Balanced:")
-        pretty_table(cm, header=["Class", "Count"])
+        pretty_table(cm, column_labels=["Class", "Count"])
     end
 
     # handle the encoding initialisation

@@ -69,6 +69,29 @@ function make_grid(
     end
 end
 
+# Map the points of an explicit MPSRandomSearch grid (in the units of `params`) to tune's internal search coordinates, the inverse of safe_paramlist
+function grid_to_search_space(grid::AbstractVector{<:NamedTuple}, fields::AbstractVector{Symbol}, value_map::AbstractVector, logspace_eta::Bool, T::Type{<:Number})
+    return map(grid) do point
+        if Set(keys(point)) != Set(fields)
+            throw(ArgumentError("Grid point $point must set exactly the tuned hyperparameters $(Tuple(fields))"))
+        end
+        x = Vector{T}(undef, length(fields))
+        for (i, field) in enumerate(fields)
+            v = point[field]
+            if !isempty(value_map[i])
+                idx = findfirst(==(v), value_map[i])
+                isnothing(idx) && throw(ArgumentError("Grid point sets $field=$v, which is not one of the values given for $field in params"))
+                x[i] = idx
+            elseif logspace_eta && field == :eta
+                x[i] = log10(v)
+            else
+                x[i] = v
+            end
+        end
+        x
+    end
+end
+
 function make_shorter_benchmark(fields::AbstractVector{Symbol})
     # An approximate measure of which benchmark will take longest based on chi_max * d
     chi_or_d = findall(name -> name == :chi_max || name == :d, fields)
@@ -98,9 +121,10 @@ function grid_search(
     maxiters::Integer,
     distribute_iters::Bool=true;
     maxrerolls::Integer=100,
+    trials::Union{Nothing, AbstractVector}=nothing,
     )
 
-    trials = make_grid(rng, method.sampling, lb, ub, is_disc, types, maxiters; maxrerolls=maxrerolls)
+    trials = isnothing(trials) ? make_grid(rng, method.sampling, lb, ub, is_disc, types, maxiters; maxrerolls=maxrerolls) : copy(trials)
 
     # sort grid so that slow evaluations run first - efficiency increase for distribute_iters
     less_than =  make_shorter_benchmark(fields)
