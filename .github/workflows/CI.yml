@@ -27,7 +27,7 @@ jobs:
         with:
           version: ${{ matrix.julia-version }}
           # no arch: use the runner's native one (aarch64 on Apple Silicon macOS, where x64 would run under Rosetta)
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
         # with:
