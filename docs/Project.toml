@@ -11,3 +11,6 @@ StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 
 [compat]
 PrettyTables = "3.5.1"
+Plots = "1.41.9"
+StatsBase = "0.34.14"
+DocumenterInterLinks = "1.1.0"
