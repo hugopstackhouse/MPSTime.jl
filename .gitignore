@@ -16,3 +16,7 @@ logs/*
 *.sh
 
 Manifest*.toml
+
+# UCR datasets: downloaded by test/source_test_data.jl at test time, not redistributed
+test/Data/*/datasets/*
+!test/Data/*/datasets/.gitkeep
